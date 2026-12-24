@@ -157,6 +157,10 @@ a{color:inherit}
 .stat{font-weight:700;margin-bottom:6px}
 .wach{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:24px 32px;margin-top:20px}
 .wach p{margin-top:6px;color:var(--tinte2)}
+.abgleich{margin-top:26px;padding:22px;border-radius:14px;background:var(--silber2);max-width:760px}
+.abgleich p{margin:6px 0 14px;color:var(--tinte2)}.abgleich form{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
+.abgleich form p{grid-column:1/-1;margin-bottom:2px}.abgleich label{font-size:14px;font-weight:600}.abgleich label input{margin-top:3px}
+#anmeldefehler{font-weight:700;color:#a5130b}#anmeldefehler:empty{display:none}
 .speicher{font-size:14px;color:var(--tinte2);margin-top:14px}
 
 /* Daten */
@@ -189,6 +193,7 @@ details li{padding:3px 0}
  .kopf b{display:none}.kopf nav{margin-left:-8px}
  .liste.kurz{columns:1}
  .fakten{grid-template-columns:1fr}
+ .abgleich{padding:18px 16px}.abgleich form{grid-template-columns:1fr}
  h1{font-size:26px}.titel{top:14px}.titel p{margin-top:4px}.titel .btn{margin-top:10px}.zoom,.tor{display:none}
  #mass text{font-size:40px;stroke-width:24px}#antrieb text{font-size:25px}
  .lampen{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -300,6 +305,17 @@ body{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
  <div class="km"><label for="km">Kilometerstand<input class="feld" id="km" inputmode="numeric" autocomplete="off" value="260.152"></label><p id="kmhinweis" class="speicher">Stand vom Foto am 24.12.2026. Ab und zu aktualisieren.</p></div>
  <div id="dienste" style="margin-top:22px"></div>
  <p class="speicher" id="speicher" role="status"></p>
+ <div class="abgleich">
+  <h3>Auf allen Geräten gleich</h3>
+  <form id="anmeldung">
+   <p>Melde dich mit deinem Nexus-Konto an. Dann siehst du deine Einträge auf iPhone, iPad und PC.</p>
+   <label>E-Mail<input class="feld" type="email" name="email" autocomplete="username" required></label>
+   <label>Passwort<input class="feld" type="password" name="pw" autocomplete="current-password" required></label>
+   <button class="btn">Anmelden</button>
+   <p id="anmeldefehler" role="alert"></p>
+  </form>
+  <div id="angemeldet" hidden><p id="abstatus" role="status"></p><button class="btn leise" id="jetzt">Jetzt abgleichen</button> <button class="btn leise" id="abmelden">Abmelden</button></div>
+ </div>
  <h3 style="margin-top:44px;font-size:28px">Bei dieser Laufleistung im Blick behalten</h3>
  <div class="wach">
   <div><h3>Antrieb der Ölpumpe</h3><p>Beim Pumpe-Düse-Diesel dieser Jahre kann eine kleine Sechskantwelle verschleißen. Dann fällt der Öldruck plötzlich weg. Frag eine Werkstatt, ob sie schon erneuert wurde.</p></div>
@@ -345,12 +361,14 @@ body{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
  <ol><li>Öffne diese Seite in Safari.</li><li>Tippe auf Teilen, das Quadrat mit dem Pfeil nach oben. Fehlt es, steckt es hinter den drei Punkten.</li><li>Wähle „Zum Home-Bildschirm“ und dann „Hinzufügen“.</li></ol>
  <h3>Android und PC</h3>
  <ol><li>Öffne die Seite in Chrome oder Edge.</li><li>Wähle im Menü „App installieren“.</li></ol>
- <div class="tipp"><b>Tipp:</b> Trag deine Wartung erst in der App ein. Auf dem iPhone speichern Safari und App getrennt.</div>
+ <div class="tipp"><b>Tipp:</b> Melde dich in der App unter „Wartung“ mit deinem Nexus-Konto an. Dann sind deine Einträge auf jedem Gerät gleich.</div>
  <button class="btn leise" data-zu>Schließen</button>
 </dialog>
 
 <script src="daten.js"></script>
 <script src="app.js"></script>
 <script src="pwa.js"></script>
+<script src="lib/supabase.js"></script>
+<script src="abgleich.js"></script>
 </body>
 </html>

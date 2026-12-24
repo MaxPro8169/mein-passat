@@ -2,7 +2,7 @@
 // __VERSION__ ersetzt der Workflow bei jeder Veröffentlichung, dadurch holen sich die Geräte die neue Fassung.
 const V = 'passat-__VERSION__';
 const DATEIEN = [
-  './', 'app.js', 'daten.js', 'pwa.js', 'schriften.css', 'manifest.webmanifest',
+  './', 'app.js', 'daten.js', 'pwa.js', 'abgleich.js', 'lib/supabase.js', 'schriften.css', 'manifest.webmanifest',
   'img/aussen.webp', 'img/fahrer.webp', 'img/licht.webp', 'img/radio.webp', 'img/konsole.webp', 'img/tuer.webp',
   'fonts/jost-latin-wght-normal.woff2', 'fonts/mulish-latin-wght-normal.woff2',
   'fonts/saira-semi-condensed-latin-500-normal.woff2', 'fonts/saira-semi-condensed-latin-600-normal.woff2',

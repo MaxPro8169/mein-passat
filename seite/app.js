@@ -293,8 +293,8 @@ const GRIP = [['Fast alle Kraft geht nach vorn', 'Die Haldex-Kupplung ist fast o
 const allrad = g => { const [t, p, b] = GRIP[g]; $('at').textContent = t; $('ap').textContent = p; alle('#fh path').forEach(x => x.setAttribute('stroke-width', b)); $('fh').style.opacity = g ? 1 : .5; alle('#fv path').forEach(x => x.setAttribute('stroke-width', [12, 9, 7][g])); alle('[data-g]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.g === g)); };
 alle('[data-g]').forEach(b => b.onclick = () => allrad(+b.dataset.g)); allrad(0);
 
-/* ---------- Wartung, gespeichert in der Datenbank der Seite ---------- */
-const stand = { km: { km: 260152 } }, dreck = {}; let db = null, bereit = false;
+/* ---------- Wartung: liegt auf dem Gerät, abgleich.js verteilt es ---------- */
+const stand = { km: { km: 260152 } };
 $('dienste').innerHTML = WARTUNG.map(d => `<div class="dienst" data-d="${d.id}"><div><h3>${d.n}</h3><p>${d.w}</p></div>${d.km ? `<label for="k-${d.id}">zuletzt bei km<input class="feld" id="k-${d.id}" inputmode="numeric" autocomplete="off"></label>` : '<span></span>'}<label for="d-${d.id}">zuletzt am<input class="feld" type="date" id="d-${d.id}"></label><div><div class="stat"></div><div class="balken"><i></i></div></div></div>`).join('');
 const zahl = s => { const n = parseInt(String(s).replace(/\D/g, ''), 10); return Number.isFinite(n) ? n : null; };
 const lokal = s => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; };
@@ -313,21 +313,18 @@ function fuelle() {
   const setz = (e, v) => { if (e && document.activeElement !== e) e.value = v; };
   setz($('km'), de(rechneKm()));
   for (const d of WARTUNG) { const v = stand[d.id] || {}; setz($('k-' + d.id), zahl(v.km) != null ? de(zahl(v.km)) : ''); setz($('d-' + d.id), lokal(v.date) ? v.date : ''); }
-  if (stand.aux?.wahl in MUSIK) musik(stand.aux.wahl);
+  if (stand.aux?.wahl in MUSIK && !document.querySelector(`[data-w="${stand.aux.wahl}"][aria-pressed=true]`)) musik(stand.aux.wahl);
   if (stand.km?.am) $('kmhinweis').textContent = 'Zuletzt aktualisiert am ' + (lokal(stand.km.am)?.toLocaleDateString('de-DE') || '') + '.';
   wartung();
 }
 $('wartung').addEventListener('focusout', () => setTimeout(fuelle)); // Feld nachziehen, das beim Laden gerade aktiv war
 const heute = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const melde = t => $('speicher').textContent = t;
-const schlange = {};
-function schreibe(id) {
-  if (!db || !bereit) return; const w = { ...stand[id] };
-  schlange[id] = (schlange[id] || Promise.resolve()).then(() => db.doc('wartung/' + id).set(w)).then(() => { delete dreck[id]; melde('Gespeichert, auch auf deinen anderen Geräten.'); }, () => melde('Nur auf diesem Gerät gespeichert. Die Verbindung hat nicht geklappt.'));
-}
-function sichere(id, teil) {
-  stand[id] = { ...stand[id], ...teil }; dreck[id] = { ...dreck[id], ...teil }; merk('wartung', JSON.stringify(stand)); wartung();
-  if (db && bereit) schreibe(id); else if (id !== 'aux') melde('Auf diesem Gerät gespeichert.');
+const sichern = () => { merk('wartung', JSON.stringify(stand)); fuelle(); };
+function sichere(id, teil) { // upd = Zeit der Änderung, neu = noch nicht abgeglichen
+  stand[id] = { ...stand[id], ...teil, upd: Date.now(), neu: 1 }; merk('wartung', JSON.stringify(stand)); wartung();
+  if (id !== 'aux') melde('Auf diesem Gerät gespeichert.');
+  dispatchEvent(new Event('passat-neu'));
 }
 $('km').onchange = e => { const n = zahl(e.target.value); if (n) { sichere('km', { km: n, am: heute() }); } e.target.blur(); fuelle(); };
 for (const d of WARTUNG) {
@@ -335,16 +332,10 @@ for (const d of WARTUNG) {
   $('d-' + d.id).onchange = e => sichere(d.id, { date: e.target.value });
 }
 try { const v = JSON.parse(merk('wartung') || 'null'); if (v && typeof v === 'object') Object.assign(stand, v); } catch {}
+// Einträge aus der Zeit vor dem Abgleich vormerken (der Kilometerstand nur, wenn du ihn selbst geändert hast)
+for (const [id, v] of Object.entries(stand)) if (!v.upd && (id !== 'km' || v.am)) { v.upd = 1; v.neu = 1; }
 fuelle();
-(async () => {
-  try { db = await window.claude?.use?.('db') ?? null; } catch { db = null; }
-  if (!db) return;
-  db.collection('wartung').onSnapshot(s => {
-    for (const d of s.docs) stand[d.id] = { ...d.data(), ...dreck[d.id] };
-    if (!s.metadata?.fromCache && !bereit) { bereit = true; Object.keys(dreck).forEach(schreibe); }
-    merk('wartung', JSON.stringify(stand)); fuelle();
-  }, () => melde('Die gespeicherten Daten konnten nicht geladen werden. Änderungen bleiben auf diesem Gerät.'));
-})();
+window.Passat = { stand, sichern, melde };
 
 /* ---------- Daten ---------- */
 $('mass').innerHTML = `<g fill="none" stroke-linejoin="round"><path d="M128 238C116 232 112 214 114 190C114 160 116 128 128 114C160 106 200 104 236 104C280 72 330 48 392 43C440 38 500 39 540 48C582 62 622 92 654 122C720 128 790 142 836 164C860 176 872 192 872 212C872 230 866 240 848 241L777 242A59 59 0 1 0 665 242L346 242A59 59 0 1 0 234 242z" fill="#4a4240"/><path d="M262 110C302 82 346 62 398 57L446 55V116zM458 55C500 54 528 56 546 65C578 79 604 98 624 121L458 117z" fill="#141211"/><path d="M322 70L330 113M452 118V240M640 124C646 160 650 180 652 190" stroke="#2f2928" stroke-width="3"/><path d="M118 186H222M360 200H650M392 138h34M586 142h34" stroke="#cbccca" stroke-width="4"/><path d="M800 158l38 12c16 7 24 15 26 24l-42-7z" fill="#f5f2ee"/><path d="M116 130l36-5v30l-37 3z" fill="#d3231a"/>
