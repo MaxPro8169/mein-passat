@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mein Passat</title>
+<meta name="description" content="Mein VW Passat B6 2.0 TDI 4Motion: Cockpit zum Reinzoomen, Kontrollleuchten, Musik vom iPhone, Wartungsplan und Daten.">
+<meta name="theme-color" content="#1d1a19">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Passat">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<script>if (navigator.standalone || matchMedia("(display-mode:standalone)").matches) document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="schriften.css">
+<style>
+:root{color-scheme:dark;--pit:#1d1a19;--pit2:#282423;--pit3:#363130;--line:#ffffff24;--ink:#f5f2ee;--mute:#bdb5ae;--rot:#ff4335;--rotk:#d3231a;--silber:#cbccca;--silber2:#dfe0de;--tinte:#1d1a19;--tinte2:#4f4946}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--pit);color:var(--ink);font:16px/1.55 Mulish,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Jost,Futura,"Century Gothic",sans-serif;font-weight:500;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,52px)}h2{font-size:clamp(30px,3.6vw,44px)}h3{font-size:22px;line-height:1.2}
+p{margin:0;max-width:66ch}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--rot);outline-offset:2px}
+a{color:inherit}
+.band{padding:clamp(40px,5vw,72px) max(16px,calc((100vw - 1240px)/2),4vw)}
+.hell{background:var(--silber) radial-gradient(#00000026 1px,transparent 1.3px) 0 0/5px 5px;color:var(--tinte)}
+.lead{color:var(--mute);margin-top:12px}.hell .lead{color:var(--tinte2)}
+.btn{min-height:44px;padding:9px 20px;border-radius:22px;background:var(--rotk);color:#fff;font-weight:700}
+.btn:hover{background:#b91c14}
+.btn.leise{background:var(--pit3)}.btn.leise:hover{background:#4a4442}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:26px;background:var(--pit3)}
+.seg button{min-height:44px;padding:8px 18px;border-radius:22px;font-weight:600}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--tinte)}
+.hell .seg{background:#0000001f}.hell .seg [aria-pressed=true]{background:var(--tinte);color:#fff}
+
+/* Kopf */
+.kopf{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:20px;height:56px;padding:0 max(16px,1.6vw);background:var(--pit);border-bottom:1px solid var(--line)}
+.kopf b{font:500 19px Jost,sans-serif;white-space:nowrap}
+.kopf nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.kopf nav::-webkit-scrollbar{display:none}
+.kopf a{flex:none;padding:11px 12px;text-decoration:none;color:var(--mute);font-weight:600;font-size:15px;border-radius:8px}
+.kopf a:hover{color:var(--ink);background:var(--pit3)}
+
+/* Explorer */
+.ex{display:grid;grid-template-columns:minmax(0,1fr) 392px;grid-template-rows:minmax(0,1fr);height:min(calc(100vh - 56px),880px);min-height:600px}
+.buehne{position:relative;overflow:hidden;background:#141211;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.buehne.nah{touch-action:none}.buehne:active{cursor:grabbing}
+#ebenen{position:absolute;inset:0;z-index:0;isolation:isolate}#punkte{position:absolute;left:0;top:0;width:0;height:0;z-index:2}
+.ebene{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform,opacity;opacity:0;visibility:hidden}
+.ebene img{display:block;width:100%;height:100%;pointer-events:none}
+.glanz{position:absolute;border-radius:50%;opacity:0;transition:opacity .35s;mix-blend-mode:screen;pointer-events:none}
+.glanz.an{opacity:1}.glanz.blinkt{animation:bl .8s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.titel{z-index:3;position:absolute;left:clamp(16px,2.6vw,40px);top:clamp(16px,2.6vw,36px);right:16px;pointer-events:none;transition:opacity .4s,transform .4s}
+.titel p{margin-top:8px;font-weight:600;color:#f5f2ee}
+.titel .btn{margin-top:18px;pointer-events:auto}
+.titel.weg{opacity:0;transform:translateY(-14px);visibility:hidden}
+.pkt{position:absolute;left:0;top:0;width:28px;height:28px;margin:-14px 0 0 -14px;padding:0;border-radius:50%;background:#1d1a1999;border:2px solid #fff;pointer-events:none;transition:opacity .25s,background .2s;will-change:transform}
+.pkt::after{content:"";position:absolute;inset:7px;border-radius:50%;background:#fff}
+.pkt.hov,.pkt.sel{background:var(--rotk);z-index:3}
+.pkt.sel::before{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--rot);animation:puls 1.6s ease-out infinite}
+.pkt.richtig{background:#1c8f4e;z-index:3}
+@keyframes puls{to{transform:scale(2.3);opacity:0}}
+.pkt span{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);white-space:nowrap;padding:5px 11px;border-radius:8px;background:var(--tinte);color:#fff;font:600 14px Mulish,sans-serif;opacity:0;transition:opacity .15s}
+.pkt.re span{left:auto;right:-6px;transform:none}.pkt.li span{left:-6px;transform:none}.pkt.un span{bottom:auto;top:34px}
+.pkt.hov span,.pkt.sel span,.pkt.richtig span{opacity:1}
+.gedimmt .pkt:not(.sel):not(.richtig){opacity:.32}
+.tor{position:absolute;left:0;top:0;min-height:44px;padding:8px 16px;border-radius:22px;background:var(--rotk);color:#fff;font-weight:700;white-space:nowrap;box-shadow:0 2px 14px #0008;z-index:4;transition:opacity .25s,background .2s}
+.tor:hover{background:#b91c14}.gedimmt .tor{opacity:0;pointer-events:none}
+.zoom{position:absolute;right:14px;top:14px;display:grid;gap:6px;z-index:5}
+.zoom button{width:44px;height:44px;border-radius:50%;background:#1d1a19d9;font-size:22px;line-height:1}
+.zoom button:hover{background:var(--pit3)}
+.szenen{position:absolute;left:0;right:0;bottom:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:10px 12px;background:linear-gradient(transparent,#141211e6 45%);z-index:5}
+.szenen::-webkit-scrollbar{display:none}
+.szenen button{flex:none;min-height:44px;padding:8px 16px;border-radius:22px;font-weight:600;background:#1d1a19cc}
+.szenen button:not([aria-pressed=true]):hover{background:var(--pit3)}
+.szenen [aria-pressed=true]{background:var(--ink);color:var(--tinte)}
+.tafel{display:flex;flex-direction:column;background:var(--pit2);border-left:1px solid var(--line)}
+.tafel header{padding:16px 20px 12px;display:grid;gap:10px;border-bottom:1px solid var(--line)}
+.tafel .seg{display:flex}.tafel .seg button{flex:1}
+.such{width:100%;height:44px;border-radius:10px;border:1px solid #ffffff3d;background:var(--pit);padding:0 14px;font-size:16px}
+.such::placeholder{color:var(--mute)}
+.inhalt{flex:1;overflow-y:auto;padding:20px;overscroll-behavior:auto}
+.inhalt h3{font-size:26px}
+.inhalt .grp{color:var(--mute);font-weight:600;margin-bottom:4px}
+.inhalt p.was{margin-top:12px;font-size:17px}
+.inhalt ol{margin:16px 0 0;padding:0;list-style:none;counter-reset:s}
+.inhalt ol li{counter-increment:s;position:relative;padding:7px 0 7px 38px;border-top:1px solid var(--line)}
+.inhalt ol li::before{content:counter(s);position:absolute;left:0;top:7px;width:25px;height:25px;border-radius:50%;background:var(--pit3);text-align:center;font:600 14px/25px Jost,sans-serif}
+.tipp{margin-top:16px;padding:13px 15px;border-radius:10px;background:var(--pit3)}
+.tipp b{color:#ff9d94}
+.unsicher{margin-top:14px;color:var(--mute);font-size:15px}
+.liste{margin:14px 0 0;padding:0;list-style:none}
+.liste h4{margin:18px 0 2px;font:600 15px Mulish,sans-serif;color:var(--mute)}
+.liste button{display:flex;width:100%;min-height:44px;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);text-align:left}
+.liste button:hover{color:#ff9d94}
+.liste small{color:var(--mute);font-size:13px;flex:none}
+.fuss{display:flex;gap:8px;padding:12px 20px;border-top:1px solid var(--line)}
+.fuss .btn{flex:1;padding-inline:10px}.fuss .btn.kl{flex:0 0 52px}
+.frage{font:500 25px/1.2 Jost,sans-serif;text-wrap:balance}
+.stand{display:flex;gap:5px;margin-bottom:18px}.stand i{flex:1;height:6px;border-radius:3px;background:var(--pit3)}
+.stand i.g{background:#35b56a}.stand i.f{background:var(--rot)}.stand i.j{background:var(--ink)}
+
+/* Leuchten */
+.kombi{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px;margin-top:26px;align-items:start}
+.kombi svg.tachos{width:100%;height:auto;display:block}
+.kombi .seg{margin-top:14px}
+.lampen{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin-top:28px}
+.lampen button{display:grid;justify-items:center;align-content:start;gap:6px;padding:12px 4px 10px;border-radius:12px;background:var(--pit2);font-size:14px;line-height:1.25;font-weight:600;min-height:98px}
+.lampen button:not([aria-pressed=true]):hover{background:var(--pit3)}
+.lampen [aria-pressed=true]{background:var(--ink);color:var(--tinte)}
+.sym{width:42px;height:42px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.rot{color:#ff4a3c}.gelb{color:#ffc02e}.gruen{color:#3ddc7c}.blau{color:#5aa9ff}
+.lampen [aria-pressed=true] .rot{color:#c4160c}.lampen [aria-pressed=true] .gelb{color:#8f5f00}.lampen [aria-pressed=true] .gruen{color:#0c7a3c}.lampen [aria-pressed=true] .blau{color:#0b57b8}
+.urteil{padding:22px;border-radius:14px;background:var(--pit2)}
+.urteil .sym{width:64px;height:64px}
+.urteil h3{margin-top:10px;font-size:26px}
+.urteil strong{display:block;margin:6px 0 10px;font-size:18px}
+.nadel{transition:transform .9s cubic-bezier(.3,1.25,.5,1)}
+
+/* Musik */
+.musik{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;margin-top:28px;align-items:start}
+.frageb{font:500 24px/1.2 Jost,sans-serif;margin-bottom:14px}
+.kette{display:flex;flex-wrap:wrap;align-items:center;gap:10px 0;margin-top:26px}
+.kette>div{display:flex;align-items:center}.kette span{padding:10px 15px;border-radius:10px;background:var(--tinte);color:#fff;font-weight:700}
+.kette i{width:30px;height:4px;background:repeating-linear-gradient(90deg,var(--rotk) 0 8px,transparent 8px 14px);animation:lauf .7s linear infinite}
+@keyframes lauf{to{background-position:14px 0}}
+.fakten{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:6px 26px;margin-top:20px;font-weight:700}
+.loesung{background:var(--silber2);border-radius:16px;padding:clamp(18px,2.4vw,30px)}
+.loesung ol{margin:16px 0 0;padding-left:22px}.loesung li{padding:5px 0 5px 4px}
+.loesung .tipp{background:#0000001a}.loesung .tipp b{color:#a5130b}
+
+/* 4Motion */
+.allrad{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:36px;align-items:center}
+.allrad svg{width:100%;height:auto;max-height:480px}
+.fluss{fill:none;stroke-linecap:butt;stroke-dasharray:12 10;animation:fl .8s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-22}}
+.allrad .seg{margin:22px 0 18px}
+
+/* Wartung */
+.km{display:flex;flex-wrap:wrap;align-items:end;gap:10px 16px;margin-top:22px}
+.km label{font-weight:700}
+.feld{height:46px;border-radius:10px;border:1px solid #0000005c;background:#fff;color:var(--tinte);padding:0 12px;font-size:16px;width:100%;color-scheme:light}
+#km{font:500 30px Jost,sans-serif;height:58px;width:190px;display:block;margin-top:4px}
+.dienst{display:grid;grid-template-columns:minmax(0,1.5fr) 138px 164px minmax(0,1.2fr);gap:8px 20px;padding:18px 0;border-top:1px solid #0000003d;align-items:center}
+.dienst p{font-size:15px;color:var(--tinte2);margin-top:3px}
+.dienst label{font-size:14px;font-weight:600}
+.dienst label input{margin-top:3px}
+.balken{height:12px;border-radius:6px;background:#00000024;overflow:hidden}
+.balken i{display:block;height:100%;border-radius:6px;background:var(--tinte);transition:width .5s}
+.balken.warn i{background:#b06a00}.balken.aus i{background:var(--rotk)}
+.stat{font-weight:700;margin-bottom:6px}
+.wach{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:24px 32px;margin-top:20px}
+.wach p{margin-top:6px;color:var(--tinte2)}
+.speicher{font-size:14px;color:var(--tinte2);margin-top:14px}
+
+/* Daten */
+.masse svg{width:100%;height:auto;display:block;margin-top:18px}
+.zahlen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 24px;margin-top:30px}
+.zahlen b{display:block;font:500 clamp(30px,3.6vw,46px)/1 Jost,sans-serif}
+.zahlen span{color:var(--mute)}
+.zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;margin-top:48px}
+.zwei ul{margin:14px 0 0;padding:0;list-style:none}.zwei li{padding:9px 0;border-bottom:1px solid var(--line)}
+input[type=range]{width:100%;height:44px;accent-color:var(--rot);display:block}
+.reich{font:500 58px/1 Jost,sans-serif;margin:8px 0 6px}
+details{margin-top:44px;border-top:1px solid var(--line);padding-top:14px;color:var(--mute)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--ink)}
+details li{padding:3px 0}
+
+@media(max-width:900px){
+ .ex{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;height:auto;min-height:0}
+ .buehne{height:min(104vw,66vh);min-height:350px}
+ .tafel{border-left:0}
+ .inhalt{overflow:visible;padding:18px 16px}
+ .liste.kurz{columns:2;column-gap:20px}.liste.kurz h4{break-after:avoid}.liste.kurz button{break-inside:avoid}
+ .tafel header,.fuss{padding-inline:16px}
+ .fuss{position:sticky;bottom:0;background:var(--pit2);z-index:6}
+ .pkt{width:22px;height:22px;margin:-11px 0 0 -11px}.pkt::after{inset:5px}
+ .kombi,.musik,.allrad,.zwei{grid-template-columns:minmax(0,1fr)}
+ .dienst{grid-template-columns:1fr 1fr}.dienst>:first-child,.dienst>:last-child{grid-column:1/-1}.dienst>span{display:none}
+ .zahlen{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+ .kopf b{display:none}.kopf nav{margin-left:-8px}
+ .liste.kurz{columns:1}
+ .fakten{grid-template-columns:1fr}
+ h1{font-size:26px}.titel{top:14px}.titel p{margin-top:4px}.titel .btn{margin-top:10px}.zoom,.tor{display:none}
+ #mass text{font-size:40px;stroke-width:24px}#antrieb text{font-size:25px}
+ .lampen{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* App: Installation und Tableiste */
+body{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+[hidden]{display:none!important}
+.kopf .holen{flex:none;min-height:36px;padding:5px 16px;font-size:15px}
+.hol{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:26px 24px 22px;border:0;border-radius:18px;background:var(--pit2);color:var(--ink)}
+.hol::backdrop{background:#000000b3}
+.hol h2{font-size:30px}.hol h3{margin-top:20px}
+.hol ol{margin:8px 0 0;padding-left:22px}.hol li{padding:4px 0 4px 4px}
+.hol .btn{width:100%;margin-top:18px}
+.tabs{display:none}
+.app body{padding-top:env(safe-area-inset-top)}
+.app body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--pit);z-index:50}
+.app .holen{display:none}
+.app .kopf{top:env(safe-area-inset-top)}
+.app .kopf [aria-current]{color:var(--ink);background:var(--pit3)}
+.app main>section:not(.da){display:none}
+.app main>section.ex:not(.da){display:grid;position:fixed;left:0;right:0;top:0;opacity:0;visibility:hidden;pointer-events:none}
+.app .da{animation:rein .28s ease-out}
+@keyframes rein{from{opacity:0}}
+.app .band{min-height:calc(100dvh - 56px - env(safe-area-inset-top))}
+@media(max-width:900px){
+ .app{scroll-padding-top:env(safe-area-inset-top);--tab:calc(56px + env(safe-area-inset-bottom))}
+ .app .kopf{display:none}
+ .app main{padding-bottom:var(--tab)}
+ .app .band{min-height:calc(100dvh - var(--tab) - env(safe-area-inset-top));padding-top:28px}
+ .app .fuss{bottom:var(--tab)}
+ .app .tabs{position:fixed;inset:auto 0 0;z-index:40;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));height:var(--tab);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:var(--pit);border-top:1px solid var(--line);user-select:none;-webkit-user-select:none}
+ .tabs a{display:grid;justify-items:center;align-content:center;gap:3px;text-decoration:none;color:var(--mute);font-size:12px;line-height:1;font-weight:600;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+ .tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .tabs [aria-current]{color:var(--ink)}.tabs [aria-current] svg{color:var(--rot)}
+}
+@media(max-width:900px) and (max-height:500px){.app .buehne{height:calc(100dvh - var(--tab) - env(safe-area-inset-top));min-height:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="kopf"><b>Passat B6</b>
+ <nav aria-label="Bereiche"><a href="#cockpit">Cockpit</a><a href="#leuchten">Leuchten</a><a href="#musik">Musik</a><a href="#allrad">4Motion</a><a href="#wartung">Wartung</a><a href="#daten">Daten</a></nav>
+ <button class="btn holen" id="holen">App holen</button>
+</div>
+
+<main>
+<section class="ex" id="cockpit" aria-label="Cockpit erkunden">
+ <div class="buehne" id="buehne">
+  <div id="ebenen"></div>
+  <div id="punkte"></div>
+  <div class="titel" id="titel"><h1>Mein Passat 2.0 TDI 4Motion</h1><p>Limousine, Baujahr 2006, <span class="kmtext">260.152</span> km</p><button class="btn" id="einsteigen">Einsteigen</button></div>
+  <div class="zoom"><button id="zplus" aria-label="Vergrößern">+</button><button id="zminus" aria-label="Verkleinern">−</button></div>
+  <div class="szenen" id="szenen" role="group" aria-label="Ansicht wählen"></div>
+ </div>
+ <div class="tafel">
+  <header>
+   <div class="seg" role="group" aria-label="Modus"><button id="m-erk" aria-pressed="true">Erkunden</button><button id="m-quiz" aria-pressed="false">Quiz</button></div>
+   <input class="such" id="suche" type="search" placeholder="Knopf suchen, z. B. Nebel" aria-label="Knopf suchen" autocomplete="off">
+  </header>
+  <div class="inhalt" id="inhalt" aria-live="polite"></div>
+  <div class="fuss" id="fuss"></div>
+ </div>
+</section>
+
+<section class="band" id="leuchten">
+ <h2>Rot heißt anhalten, Gelb heißt prüfen</h2>
+ <p class="lead">Schalte die Zündung ein und starte den Motor. Danach tippst du auf eine Leuchte und siehst, was sie bedeutet.</p>
+ <div class="kombi">
+  <div>
+   <svg class="tachos" id="tachos" viewBox="0 0 1000 430" role="img" aria-label="Nachgebautes Kombiinstrument mit Drehzahlmesser, rotem Display und Tacho"></svg>
+   <div class="seg" role="group" aria-label="Motor"><button data-m="aus" aria-pressed="false">Aus</button><button data-m="zuendung" aria-pressed="true">Zündung an</button><button data-m="laeuft" aria-pressed="false">Motor läuft</button></div>
+  </div>
+  <div class="urteil" id="urteil" aria-live="polite"></div>
+ </div>
+ <div class="lampen" id="lampen"></div>
+</section>
+
+<section class="band hell" id="musik">
+ <h2>So kommt deine Musik ins Auto</h2>
+ <p class="lead">Dein Radio ist das VW MFD2 in der DVD-Version. Bluetooth für Musik hat es nicht, aber es gibt drei Wege vom iPhone zu den Lautsprechern.</p>
+ <div class="musik">
+  <div>
+   <p class="frageb">Ist unter der Mittelarmlehne eine runde 3,5-mm-Buchse?</p>
+   <div class="seg" role="group" aria-label="AUX-Buchse gefunden"><button data-w="ja">Ja, gefunden</button><button data-w="nein">Nein</button><button data-w="profi">Nein, und ich will den besten Klang</button></div>
+   <div class="kette" id="kette" aria-label="Weg der Musik"></div>
+   <p style="margin-top:26px">Zweiter Test: Drück am Radio die Taste CD. Erscheint im Display AUX, ist der Eingang freigeschaltet.</p>
+   <button class="btn" id="zeigcd" style="margin-top:14px">CD-Taste im Cockpit zeigen</button>
+  </div>
+  <div class="loesung" id="loesung" aria-live="polite"></div>
+ </div>
+</section>
+
+<section class="band" id="allrad">
+ <div class="allrad">
+  <svg id="antrieb" viewBox="0 0 640 400" role="img" aria-label="Auto von oben mit Motor, Kardanwelle, Haldex-Kupplung und vier Rädern"></svg>
+  <div>
+   <h2>4Motion schiebt hinten mit, wenn es vorn rutscht</h2>
+   <div class="seg" role="group" aria-label="Untergrund"><button data-g="0" aria-pressed="true">Trocken</button><button data-g="1" aria-pressed="false">Nass</button><button data-g="2" aria-pressed="false">Schnee</button></div>
+   <h3 id="at"></h3><p id="ap" class="lead" style="margin-top:8px"></p>
+   <div class="tipp"><b>Wichtig:</b> Allrad hilft beim Anfahren und Beschleunigen. Beim Bremsen und in Kurven hast du nicht mehr Grip als jedes andere Auto.</div>
+  </div>
+ </div>
+</section>
+
+<section class="band hell" id="wartung">
+ <h2>Was als Nächstes fällig ist</h2>
+ <p class="lead">Trag ein, wann etwas zuletzt gemacht wurde. Rechnungen und Serviceheft liegen oft im Handschuhfach.</p>
+ <div class="km"><label for="km">Kilometerstand<input class="feld" id="km" inputmode="numeric" autocomplete="off" value="260.152"></label><p id="kmhinweis" class="speicher">Stand vom Foto am 24.12.2026. Ab und zu aktualisieren.</p></div>
+ <div id="dienste" style="margin-top:22px"></div>
+ <p class="speicher" id="speicher" role="status"></p>
+ <h3 style="margin-top:44px;font-size:28px">Bei dieser Laufleistung im Blick behalten</h3>
+ <div class="wach">
+  <div><h3>Antrieb der Ölpumpe</h3><p>Beim Pumpe-Düse-Diesel dieser Jahre kann eine kleine Sechskantwelle verschleißen. Dann fällt der Öldruck plötzlich weg. Frag eine Werkstatt, ob sie schon erneuert wurde.</p></div>
+  <div><h3>Zahnriemen-Nachweis</h3><p>Bei 260.000 km muss er mindestens einmal, eher zweimal gewechselt worden sein. Findest du keine Rechnung, lass ihn bald prüfen.</p></div>
+  <div><h3>Federn, Dämpfer, Bremsscheiben</h3><p>Das sind beim B6 häufige Mängel beim TÜV. Poltert es über Bodenwellen oder rubbelt es beim Bremsen, anschauen lassen.</p></div>
+  <div><h3>Allradkupplung</h3><p>Altes Haldex-Öl schadet der Pumpe. Test auf losem Untergrund: Drehen beim Anfahren nur die Vorderräder durch, arbeitet sie nicht richtig.</p></div>
+ </div>
+</section>
+
+<section class="band" id="daten">
+ <h2>140 PS, 320 Nm und 70 Liter Diesel</h2>
+ <p class="lead">Datenblattwerte für den 2.0 TDI 4Motion von 2006. Den 170-PS-Diesel gab es laut Teilekatalogen erst ab 2009 mit Allrad. Sicher ist, was in deinem Fahrzeugschein steht: Feld P.2 zeigt die Leistung, 103 kW sind 140 PS.</p>
+ <div class="masse"><svg id="mass" viewBox="60 20 900 350" role="img" aria-label="Seitenansicht: 4,77 m lang, 1,47 m hoch, Radstand 2,71 m"></svg></div>
+ <div class="zahlen">
+  <div><b>10,2 s</b><span>von 0 auf 100 km/h</span></div><div><b>204 km/h</b><span>Spitze</span></div><div><b>1.968 cm³</b><span>4 Zylinder, Turbodiesel, Pumpe-Düse</span></div><div><b>1,82 m</b><span>breit, ohne Außenspiegel</span></div>
+ </div>
+ <div class="zwei">
+  <div><h3>Wie weit komme ich noch?</h3>
+   <label for="r-tank" style="display:block;margin-top:16px">Tank: <b id="o-tank"></b></label><input type="range" id="r-tank" min="5" max="100" step="5" value="75">
+   <label for="r-verb">Verbrauch: <b id="o-verb"></b></label><input type="range" id="r-verb" min="4.5" max="10" step="0.1" value="6.8">
+   <p class="reich" id="o-km"></p><p class="lead" style="margin:0">Deinen echten Verbrauch zeigt das rote Display im Tacho.</p></div>
+  <div><h3>Diese Ausstattung sehe ich auf deinen Fotos</h3><ul id="ausst"></ul></div>
+ </div>
+ <details><summary>Woher die Angaben stammen</summary>
+  <p>Knöpfe und Ausstattung habe ich von deinen Fotos abgelesen. Die Bedienung folgt dem üblichen VW-Standard für den Passat B6. Im Zweifel gilt deine Betriebsanleitung. Werte aus Foren und Teileshops sind keine offiziellen VW-Angaben.</p>
+  <ul>
+   <li><a href="https://www.encycarpedia.com/volkswagen/06-passat-2-0-tdi-4motion-140-saloon">encyCARpedia: Passat 2.0 TDI 4Motion 140 (2006 bis 2008)</a>, Leistung, Maße, Tank</li>
+   <li><a href="https://www.motorzentrale.de/vw/passat/">Motorzentrale: Motoren und Bauzeiträume im Passat</a></li>
+   <li><a href="https://www.autobild.de/artikel/vw-konzern-motor-2.0-tdi-4190237.html">Auto Bild: Ölpumpenantrieb beim 2.0 TDI</a></li>
+   <li><a href="https://www.repareo.de/zahnriemenwechsel-vw-passat/">Repareo: Zahnriemen-Intervalle Passat</a></li>
+   <li><a href="https://www.autoscout24.de/informieren/testberichte/volkswagen/passat/gebrauchtwagen-kaufberater-volkswagen-passat-b6-b7/">AutoScout24: Kaufberater Passat B6 und B7</a></li>
+   <li><a href="https://pdf.ampire.de/caraudiosystems/RL-MFD2/bda_ger_RL-MFD2.pdf">Ampire: Anleitung MFD2-Interface</a>, Unterschied CD- und DVD-Version, AUX-Auswahl</li>
+  </ul></details>
+</section>
+</main>
+
+<nav class="tabs" aria-label="Bereiche der App"><a href="#cockpit"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.500"/><path d="M3.300 10.500l6.300.8M20.700 10.500l-6.300.8M12 14.500V21"/></svg>Cockpit</a><a href="#leuchten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500L2.800 19.500h18.400z"/><path d="M12 10v4.500M12 17v.1"/></svg>Leuchten</a><a href="#musik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.500V5l11-2v12.500"/><circle cx="6.300" cy="17.500" r="2.700"/><circle cx="17.300" cy="15.500" r="2.700"/></svg>Musik</a><a href="#allrad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12M6 18h12M12 6v12"/><path d="M4 3v6M20 3v6M4 15v6M20 15v6" stroke-width="3"/></svg>4Motion</a><a href="#wartung"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 7.200a5 5 0 0 1-6.700 5.500L7 19.500a2 2 0 0 1-2.800-2.800l6.800-6.800a5 5 0 0 1 5.700-6.600l-3 3 .5 3 3 .5z"/></svg>Wartung</a><a href="#daten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>Daten</a></nav>
+
+<dialog class="hol" id="hol" aria-labelledby="holt">
+ <h2 id="holt">Als App aufs Handy</h2>
+ <button class="btn" id="los" hidden>Jetzt installieren</button>
+ <h3>iPhone und iPad</h3>
+ <ol><li>Öffne diese Seite in Safari.</li><li>Tippe auf Teilen, das Quadrat mit dem Pfeil nach oben. Fehlt es, steckt es hinter den drei Punkten.</li><li>Wähle „Zum Home-Bildschirm“ und dann „Hinzufügen“.</li></ol>
+ <h3>Android und PC</h3>
+ <ol><li>Öffne die Seite in Chrome oder Edge.</li><li>Wähle im Menü „App installieren“.</li></ol>
+ <div class="tipp"><b>Tipp:</b> Trag deine Wartung erst in der App ein. Auf dem iPhone speichern Safari und App getrennt.</div>
+ <button class="btn leise" data-zu>Schließen</button>
+</dialog>
+
+<script src="daten.js"></script>
+<script src="app.js"></script>
+<script src="pwa.js"></script>
+</body>
+</html>
